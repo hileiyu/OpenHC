@@ -579,8 +579,34 @@ class SocketRunner(
             }
         }
 
+        /**
+         * 安卓 4.x（API < 19）的 [Socket] 没有实现 [Closeable]，按 [Closeable] 传会被编译器插入强转、
+         * 运行时抛 ClassCastException（API 17 上每次断连都在这里闪退），所以单独重载、直接调 close()。
+         */
+        fun closeQuietly(socket: Socket) {
+            try {
+                socket.close()
+            } catch (e: IOException) {
+                // 关闭时的错误没有意义。
+            }
+        }
+
+        /** 同上：API < 19 的 [ServerSocket] 也没有实现 [Closeable]，别让它落到 [Closeable] 那个重载上。 */
+        fun closeQuietly(server: ServerSocket) {
+            try {
+                server.close()
+            } catch (e: IOException) {
+                // 关闭时的错误没有意义。
+            }
+        }
+
+        /** 同上：API < 19 的 [DatagramSocket] 也没有实现 [Closeable]。 */
         fun closeQuietly(socket: DatagramSocket) {
-            socket.close()
+            try {
+                socket.close()
+            } catch (e: IOException) {
+                // 关闭时的错误没有意义。
+            }
         }
     }
 }
